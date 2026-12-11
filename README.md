@@ -18,6 +18,7 @@ This repo contains the runnable local/dev setup and a Vercel-ready serverless de
 - **Express** API (`src/server/app.ts`) for player sessions, verified click batches,
   nickname/reset, and a global leaderboard
 - **Drizzle ORM + PostgreSQL** persistence (`src/db/`)
+- **Vercel Analytics** (`@vercel/analytics`) for page views and custom events
 - Optional **Firebase Google sign-in** (anonymous play works without it)
 - Offline-first local snapshots in `localStorage` + IndexedDB, synced when back online
 
