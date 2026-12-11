@@ -1,6 +1,6 @@
 {
   "name": "ONE MORE",
-  "description": "A minimalist browser game with one button, five timed levels, and one goal: beat the clock.",
+  "description": "A minimalist browser game with one button, ten timed levels, and one goal: beat the clock.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -18,30 +18,65 @@ export const LEVELS: readonly LevelDef[] = [
   {
     id: 2,
     name: 'Momentum',
-    goal: 1_000,
-    timeLimitSec: 60,
-    tagline: 'One thousand clicks. One minute.',
+    goal: 200,
+    timeLimitSec: 30,
+    tagline: 'Two hundred clicks. Thirty seconds.',
   },
   {
     id: 3,
-    name: 'Pressure',
-    goal: 2_500,
-    timeLimitSec: 120,
-    tagline: 'The clock gets serious.',
+    name: 'Rhythm',
+    goal: 300,
+    timeLimitSec: 40,
+    tagline: 'Three hundred clicks. Forty seconds.',
   },
   {
     id: 4,
-    name: 'Overdrive',
-    goal: 5_000,
-    timeLimitSec: 180,
-    tagline: 'No time to think.',
+    name: 'Pressure',
+    goal: 400,
+    timeLimitSec: 50,
+    tagline: 'Four hundred clicks. Fifty seconds.',
   },
   {
     id: 5,
+    name: 'Overdrive',
+    goal: 500,
+    timeLimitSec: 60,
+    tagline: 'Five hundred clicks. One minute.',
+  },
+  {
+    id: 6,
+    name: 'Velocity',
+    goal: 600,
+    timeLimitSec: 70,
+    tagline: 'Six hundred clicks. Seventy seconds.',
+  },
+  {
+    id: 7,
+    name: 'Frenzy',
+    goal: 700,
+    timeLimitSec: 80,
+    tagline: 'Seven hundred clicks. Eighty seconds.',
+  },
+  {
+    id: 8,
+    name: 'Blitz',
+    goal: 800,
+    timeLimitSec: 90,
+    tagline: 'Eight hundred clicks. Ninety seconds.',
+  },
+  {
+    id: 9,
+    name: 'Gauntlet',
+    goal: 900,
+    timeLimitSec: 100,
+    tagline: 'Nine hundred clicks. One hundred seconds.',
+  },
+  {
+    id: 10,
     name: 'The One',
-    goal: 10_000,
-    timeLimitSec: 300,
-    tagline: 'Finish it.',
+    goal: 1_000,
+    timeLimitSec: 110,
+    tagline: 'One thousand clicks. One hundred ten seconds.',
   },
 ] as const;
 
@@ -97,11 +132,11 @@ export interface ButtonAnimationDef {
 
 export const BUTTON_ANIMATIONS: readonly ButtonAnimationDef[] = [
   { id: 'precision', name: 'Precision Press', requirement: 0, description: 'Crisp tactile depression.' },
-  { id: 'ripple', name: 'Swiss Ripple', requirement: 250, description: 'Hairline radial wave on press.' },
-  { id: 'recoil', name: 'Kinetic Recoil', requirement: 1_000, description: 'Snappy spring rebound.' },
-  { id: 'halo', name: 'Accent Halo', requirement: 2_500, description: 'Subtle luminous edge pulse.' },
-  { id: 'chronograph', name: 'Chronograph Tick', requirement: 5_000, description: 'Mechanical detent rotation.' },
-  { id: 'monolith', name: 'Monolith Pulse', requirement: 7_500, description: 'Deep architectural impact.' },
+  { id: 'ripple', name: 'Swiss Ripple', requirement: 200, description: 'Hairline radial wave on press.' },
+  { id: 'recoil', name: 'Kinetic Recoil', requirement: 600, description: 'Snappy spring rebound.' },
+  { id: 'halo', name: 'Accent Halo', requirement: 1_200, description: 'Subtle luminous edge pulse.' },
+  { id: 'chronograph', name: 'Chronograph Tick', requirement: 2_000, description: 'Mechanical detent rotation.' },
+  { id: 'monolith', name: 'Monolith Pulse', requirement: 3_000, description: 'Deep architectural impact.' },
 ] as const;
 
 export interface ThemeDef {
@@ -141,7 +176,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'obsidian',
     name: 'Obsidian',
-    requirement: 1_000,
+    requirement: 500,
     isDark: true,
     bg: '#0C0C0E',
     surface: '#141417',
@@ -157,7 +192,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'swiss_red',
     name: 'Signal Vermilion',
-    requirement: 2_500,
+    requirement: 1_500,
     isDark: false,
     bg: '#F7F6F3',
     surface: '#FFFFFF',
@@ -173,7 +208,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'slate_ink',
     name: 'Cobalt Ink',
-    requirement: 5_000,
+    requirement: 2_500,
     isDark: true,
     bg: '#0D1117',
     surface: '#161B22',
@@ -189,7 +224,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'stone',
     name: 'Architectural Stone',
-    requirement: 7_500,
+    requirement: 3_500,
     isDark: false,
     bg: '#EFEFEA',
     surface: '#F9F9F6',
@@ -205,7 +240,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'graphite',
     name: 'Graphite Gold',
-    requirement: 10_000,
+    requirement: 4_500,
     isDark: true,
     bg: '#121213',
     surface: '#1B1B1D',

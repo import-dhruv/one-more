@@ -2,7 +2,7 @@
 
 # ONE MORE
 
-A minimalist browser game with one button, five timed levels, and one goal:
+A minimalist browser game with one button, ten timed levels, and one goal:
 beat the clock.
 
 </div>
@@ -14,15 +14,15 @@ This repo contains the runnable local/dev setup and a Vercel-ready serverless de
 
 ## Gameplay
 
-- Five timed levels: **100 → 1,000 → 2,500 → 5,000 → 10,000** clicks.
-- Each level has its own countdown. Hit the target before time runs out.
-- Clear all five levels to win; run out of time and the run ends.
+- Ten timed levels: **100 → 200 → 300 → … → 1,000** clicks.
+- Each level adds 100 clicks and 10 seconds to the clock.
+- Clear all ten levels to win; run out of time and the run ends.
 - Win or lose, share your result on X.
 
 ## What's in the box
 
 - **React 19 + Vite 8 + Tailwind 4** front end (`src/`)
-- **Five timed levels** (100 → 1,000 → 2,500 → 5,000 → 10,000 clicks) with win/lose screens and X sharing
+- **Ten timed levels** (100 → 200 → … → 1,000 clicks) with win/lose screens and X sharing
 - **Express** API (`src/server/app.ts`) for player sessions, verified click batches,
   nickname/reset, and a global leaderboard
 - **Drizzle ORM + PostgreSQL** persistence (`src/db/`)
