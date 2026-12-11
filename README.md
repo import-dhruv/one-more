@@ -7,6 +7,8 @@ reach **1,000,000,000 clicks**.
 
 </div>
 
+**Live:** https://one-more-psi.vercel.app
+
 Originally generated with [Google AI Studio](https://ai.studio/apps/23c7440c-7986-4a1f-821f-6ecbde55b51b).
 This repo contains the runnable local/dev setup and a Vercel-ready serverless deployment.
 
@@ -83,14 +85,15 @@ routes to `index.html` (see `vercel.json`).
    ```bash
    vercel env add DATABASE_URL production --value 'postgresql://...?sslmode=require'
    vercel env add SESSION_SECRET production --value 'a-long-random-string'
-   vercel env add APP_URL production --value 'https://one-more.vercel.app'
+   vercel env add APP_URL production --value 'https://one-more-psi.vercel.app'
    ```
 
 3. Apply the schema to the production database once:
 
    ```bash
    vercel env pull .env.production.local --environment=production
-   DATABASE_URL="$(grep '^DATABASE_URL=' .env.production.local | cut -d= -f2-)" npm run db:push
+   set -a; source .env.production.local; set +a
+   psql "${DATABASE_URL_UNPOOLED:-$DATABASE_URL}" -f drizzle/0000_slimy_nicolaos.sql
    ```
 
 4. Deploy:
