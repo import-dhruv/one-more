@@ -20,6 +20,7 @@ export function createPool(): Pool {
       global._postgresPool = new Pool({
         connectionString,
         ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+        options: '-c timezone=UTC',
         max: 10,
         connectionTimeoutMillis: 15000,
       });
@@ -29,6 +30,7 @@ export function createPool(): Pool {
         user: process.env['SQL_USER'],
         password: process.env['SQL_PASSWORD'],
         database: process.env['SQL_DB_NAME'],
+        options: '-c timezone=UTC',
         max: 10,
         connectionTimeoutMillis: 15000,
       });

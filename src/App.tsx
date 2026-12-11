@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Timer } from 'lucide-react';
 import { ClickButton } from './components/ClickButton.tsx';
+import { GameOverScreen } from './components/GameOverScreen.tsx';
 import { LeaderboardModal } from './components/LeaderboardModal.tsx';
 import { MilestonesModal } from './components/MilestonesModal.tsx';
 import { ResetModal } from './components/ResetModal.tsx';
@@ -12,6 +14,7 @@ import {
   submitClickBatch,
   type PlayerState,
 } from './lib/api.ts';
+import { shareOnX } from './lib/share.ts';
 import { playCenturyChime, playClickSound, playMilestoneChime } from './lib/sound.ts';
 import {
   countPendingClicks,
@@ -22,10 +25,10 @@ import {
   type PendingBatch,
 } from './lib/storage.ts';
 import {
-  ACHIEVEMENTS,
   BUTTON_ANIMATIONS,
-  formatExactPercentage,
-  HUNDRED_THOUSAND_MESSAGES,
+  getLevelIndexForClicks,
+  getLevelProgress,
+  LEVELS,
   RARE_MESSAGES,
   TARGET_CLICKS,
   THEMES,
@@ -81,6 +84,10 @@ export default function App() {
   const [showReset, setShowReset] = useState(false);
   const [resetBusy, setResetBusy] = useState(false);
   const [showVictory, setShowVictory] = useState(false);
+  const [showGameOver, setShowGameOver] = useState(false);
+  const [gameStatus, setGameStatus] = useState<'playing' | 'won' | 'lost'>('playing');
+  const [levelStartedAt, setLevelStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
   const snapshotRef = useRef(snapshot);
   snapshotRef.current = snapshot;
@@ -93,11 +100,27 @@ export default function App() {
   const nextWhisperIdRef = useRef(1);
   const nextRareClickTargetRef = useRef<number>(27);
   const lastRareIdxRef = useRef<number>(-1);
+  const levelStartedAtRef = useRef<number | null>(null);
+  const pauseStartedAtRef = useRef<number | null>(null);
+  const prevLevelIndexRef = useRef(0);
+  const hasMountedLevelRef = useRef(false);
 
   const displayedClicks = useMemo(() => {
     const pending = countPendingClicks(snapshot);
     return Math.min(TARGET_CLICKS, snapshot.serverClicks + pending);
   }, [snapshot]);
+
+  const levelIndex = useMemo(() => getLevelIndexForClicks(displayedClicks), [displayedClicks]);
+  const currentLevel = LEVELS[levelIndex];
+  const levelProgress = getLevelProgress(displayedClicks, levelIndex);
+  const levelGoal = currentLevel.goal;
+  const progressRatio = Math.min(1, levelProgress / levelGoal);
+  const timeLimitMs = currentLevel.timeLimitSec * 1000;
+  const timeLeftMs =
+    levelStartedAt === null ? timeLimitMs : Math.max(0, timeLimitMs - (now - levelStartedAt));
+  const timeLeftSec = Math.ceil(timeLeftMs / 1000);
+  const anyModalOpen =
+    showLeaderboard || showMilestones || showReset || showVictory || showGameOver;
 
   const activeTheme: ThemeDef = useMemo(() => {
     const chosen = THEMES.find((t) => t.id === snapshot.selectedThemeId);
@@ -209,7 +232,8 @@ export default function App() {
             pendingBatches: prev.pendingBatches.filter((b) => b.batchId !== head.batchId),
           }));
 
-          if (res.player.clicks >= TARGET_CLICKS && res.player.completedAt) {
+          if (res.player.clicks >= TARGET_CLICKS) {
+            setGameStatus('won');
             setShowVictory(true);
           }
 
@@ -238,6 +262,85 @@ export default function App() {
       void flushBatches(false);
     }, FLUSH_DEBOUNCE_MS);
   }, [flushBatches]);
+
+  // Pause the level timer while any modal is open.
+  useEffect(() => {
+    if (anyModalOpen) {
+      if (pauseStartedAtRef.current === null) {
+        pauseStartedAtRef.current = Date.now();
+      }
+      return;
+    }
+
+    if (pauseStartedAtRef.current !== null) {
+      const pausedMs = Date.now() - pauseStartedAtRef.current;
+      pauseStartedAtRef.current = null;
+      if (levelStartedAtRef.current !== null) {
+        levelStartedAtRef.current += pausedMs;
+        setLevelStartedAt(levelStartedAtRef.current);
+      }
+      setNow(Date.now());
+    }
+  }, [anyModalOpen]);
+
+  // Tick the countdown while a level is running.
+  useEffect(() => {
+    if (gameStatus !== 'playing' || levelStartedAt === null || anyModalOpen) return;
+    const id = window.setInterval(() => setNow(Date.now()), 100);
+    return () => window.clearInterval(id);
+  }, [gameStatus, levelStartedAt, anyModalOpen]);
+
+  // Lose when the level timer reaches zero.
+  useEffect(() => {
+    if (gameStatus !== 'playing' || levelStartedAt === null || anyModalOpen) return;
+    if (displayedClicks >= TARGET_CLICKS) return;
+    if (now - levelStartedAt >= timeLimitMs) {
+      setGameStatus('lost');
+      setShowGameOver(true);
+      levelStartedAtRef.current = null;
+      setLevelStartedAt(null);
+      void flushBatches(false);
+    }
+  }, [now, gameStatus, levelStartedAt, timeLimitMs, anyModalOpen, displayedClicks, flushBatches]);
+
+  // Advance to the next level as soon as its target is reached.
+  useEffect(() => {
+    if (!hasMountedLevelRef.current) {
+      hasMountedLevelRef.current = true;
+      prevLevelIndexRef.current = levelIndex;
+      return;
+    }
+
+    if (levelIndex !== prevLevelIndexRef.current) {
+      const advanced = levelIndex > prevLevelIndexRef.current;
+      prevLevelIndexRef.current = levelIndex;
+      levelStartedAtRef.current = null;
+      setLevelStartedAt(null);
+      setNow(Date.now());
+      if (advanced) {
+        setCenturyPulseKey((k) => k + 1);
+        if (snapshotRef.current.soundEnabled) playMilestoneChime();
+        showWhisperMessage(
+          `Level ${LEVELS[levelIndex].id} — ${LEVELS[levelIndex].name}.`,
+          true,
+          3200,
+        );
+        void flushBatches(false);
+      }
+    }
+  }, [levelIndex, showWhisperMessage, flushBatches]);
+
+  // Win when the final level is complete.
+  useEffect(() => {
+    if (displayedClicks >= TARGET_CLICKS && gameStatus === 'playing') {
+      setGameStatus('won');
+      setShowVictory(true);
+      levelStartedAtRef.current = null;
+      setLevelStartedAt(null);
+      if (snapshotRef.current.soundEnabled) playMilestoneChime();
+      void flushBatches(false);
+    }
+  }, [displayedClicks, gameStatus, flushBatches]);
 
   // Recover IndexedDB backup & initialize persistent server session on mount
   useEffect(() => {
@@ -282,7 +385,8 @@ export default function App() {
           completionRank: serverPlayer.completionRank,
         }));
 
-        if (serverPlayer.clicks >= TARGET_CLICKS && serverPlayer.completedAt) {
+        if (serverPlayer.clicks >= TARGET_CLICKS) {
+          setGameStatus('won');
           setShowVictory(true);
         }
 
@@ -327,78 +431,10 @@ export default function App() {
 
   const evaluateMilestones = useCallback(
     (nextCount: number, soundEnabled: boolean) => {
-      // Exact 1,000,000,000 completion
-      if (nextCount >= TARGET_CLICKS) {
-        if (soundEnabled) playMilestoneChime();
-        setShowVictory(true);
-        void flushBatches(false);
-        return;
-      }
-
-      // Check exact Achievement thresholds
-      const achievement = ACHIEVEMENTS.find((a) => a.requirement === nextCount);
-      if (achievement) {
-        if (soundEnabled) playMilestoneChime();
-        setCenturyPulseKey((k) => k + 1);
-        showWhisperMessage(`Achievement unlocked — ${achievement.name}.`, true, 5200);
-        void flushBatches(false);
-        return;
-      }
-
-      // Every 1,000,000 clicks
-      if (nextCount > 0 && nextCount % 1_000_000 === 0) {
-        if (soundEnabled) playMilestoneChime();
-        setCenturyPulseKey((k) => k + 1);
-        showWhisperMessage(
-          `${(nextCount / 1_000_000).toLocaleString()} million clicks. Unrelenting.`,
-          true,
-          5200,
-        );
-        void flushBatches(false);
-        return;
-      }
-
-      // Every 100,000 clicks
-      if (nextCount > 0 && nextCount % 100_000 === 0) {
-        if (soundEnabled) playMilestoneChime();
-        setCenturyPulseKey((k) => k + 1);
-        const idx = Math.floor(nextCount / 100_000 - 1) % HUNDRED_THOUSAND_MESSAGES.length;
-        showWhisperMessage(HUNDRED_THOUSAND_MESSAGES[idx], true, 5200);
-        void flushBatches(false);
-        return;
-      }
-
-      // Every 10,000 clicks: new background theme unlock
-      if (nextCount > 0 && nextCount % 10_000 === 0) {
-        const unlockedTheme = THEMES.find((t) => t.requirement === nextCount);
-        if (soundEnabled) playMilestoneChime();
-        setCenturyPulseKey((k) => k + 1);
-        if (unlockedTheme) {
-          showWhisperMessage(`Theme unlocked — ${unlockedTheme.name}.`, true, 4800);
-        } else {
-          showWhisperMessage(`${nextCount.toLocaleString()} clicks.`, true, 4000);
-        }
-        return;
-      }
-
-      // Every 1,000 clicks: new button animation unlock
-      if (nextCount > 0 && nextCount % 1_000 === 0) {
-        const unlockedAnim = BUTTON_ANIMATIONS.find((a) => a.requirement === nextCount);
-        if (soundEnabled) playMilestoneChime();
-        setCenturyPulseKey((k) => k + 1);
-        if (unlockedAnim) {
-          showWhisperMessage(`Animation unlocked — ${unlockedAnim.name}.`, true, 4500);
-        } else {
-          showWhisperMessage(`${nextCount.toLocaleString()} clicks.`, true, 3600);
-        }
-        return;
-      }
-
       // Every 100 clicks: crisp concentric pulse + gentle chime
       if (nextCount > 0 && nextCount % 100 === 0) {
         setCenturyPulseKey((k) => k + 1);
         if (soundEnabled) playCenturyChime();
-        return;
       }
 
       // Occasional unexpected psychological message
@@ -416,20 +452,35 @@ export default function App() {
         playClickSound();
       }
     },
-    [flushBatches, showWhisperMessage],
+    [showWhisperMessage],
   );
 
   const registerClick = useCallback(() => {
+    if (gameStatus !== 'playing') return;
+
     const current = snapshotRef.current;
     const currentTotal = current.serverClicks + countPendingClicks(current);
     if (currentTotal >= TARGET_CLICKS) return;
 
-    const now = performance.now();
+    if (levelStartedAtRef.current === null) {
+      const started = Date.now();
+      levelStartedAtRef.current = started;
+      setLevelStartedAt(started);
+      setNow(started);
+    } else if (Date.now() - levelStartedAtRef.current >= timeLimitMs) {
+      setGameStatus('lost');
+      setShowGameOver(true);
+      levelStartedAtRef.current = null;
+      setLevelStartedAt(null);
+      return;
+    }
+
+    const nowPerf = performance.now();
     const interval =
       current.pendingIntervals.length === 0 || lastClickTimeRef.current === null
         ? 0
-        : Math.max(0, Math.round(now - lastClickTimeRef.current));
-    lastClickTimeRef.current = now;
+        : Math.max(0, Math.round(nowPerf - lastClickTimeRef.current));
+    lastClickTimeRef.current = nowPerf;
 
     const nextCount = currentTotal + 1;
 
@@ -449,12 +500,11 @@ export default function App() {
     } else {
       scheduleFlush();
     }
-  }, [evaluateMilestones, flushBatches, scheduleFlush, updateSnapshot]);
+  }, [gameStatus, timeLimitMs, evaluateMilestones, flushBatches, scheduleFlush, updateSnapshot]);
 
   // Global Space / Enter support (ignoring auto-repeat and open modals/inputs)
   useEffect(() => {
-    const anyModalOpen = showLeaderboard || showMilestones || showReset || showVictory;
-    if (anyModalOpen) return;
+    if (anyModalOpen || gameStatus !== 'playing') return;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
@@ -480,7 +530,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [registerClick, showLeaderboard, showMilestones, showReset, showVictory]);
+  }, [registerClick, anyModalOpen, gameStatus]);
 
   const handleOpenLeaderboard = () => {
     void flushBatches(false);
@@ -515,6 +565,10 @@ export default function App() {
       }
       lastClickTimeRef.current = null;
       nextRareClickTargetRef.current = 27;
+      levelStartedAtRef.current = null;
+      setLevelStartedAt(null);
+      setNow(Date.now());
+      setGameStatus('playing');
       updateSnapshot((prev) => ({
         ...prev,
         serverClicks: 0,
@@ -527,6 +581,7 @@ export default function App() {
         selectedAnimationId: 'precision',
       }));
       setShowVictory(false);
+      setShowGameOver(false);
       setShowReset(false);
       showWhisperMessage('Back to zero. One more?', false, 3200);
     } catch {
@@ -536,9 +591,8 @@ export default function App() {
     }
   };
 
-  const progressRatio = Math.min(1, displayedClicks / TARGET_CLICKS);
   const progressBarWidth =
-    displayedClicks === 0 ? '0%' : `${Math.max(0.4, progressRatio * 100)}%`;
+    levelProgress === 0 ? '0%' : `${Math.max(0.4, progressRatio * 100)}%`;
 
   return (
     <div
@@ -548,12 +602,20 @@ export default function App() {
         color: activeTheme.text,
       }}
     >
-      {/* Top: Title & Subtitle */}
+      {/* Top: Title, Level & Timer */}
       <header className="flex flex-col items-center text-center">
         <h1 className="text-sm font-semibold tracking-[0.22em]">ONE MORE</h1>
         <p className="mt-1.5 text-sm" style={{ color: activeTheme.muted }}>
-          How far can you go?
+          Level {currentLevel.id} of {LEVELS.length} · {currentLevel.name}
         </p>
+        <div
+          className="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium"
+          style={{ color: timeLeftMs <= 5000 ? activeTheme.accent : activeTheme.muted }}
+        >
+          <Timer className="h-3.5 w-3.5" />
+          <span className="font-counter">{timeLeftSec}s</span>
+          <span>{levelStartedAt === null ? 'on first click' : 'left'}</span>
+        </div>
       </header>
 
       {/* Center: Counter, Whisper Slot, Massive +1 Button */}
@@ -561,15 +623,21 @@ export default function App() {
         <div className="flex flex-col items-center text-center">
           <div
             aria-live="off"
-            className={`font-counter leading-none font-semibold tracking-tight transition-all duration-150 ${getCounterFontClass(displayedClicks)}`}
+            className={`font-counter leading-none font-semibold tracking-tight transition-all duration-150 ${getCounterFontClass(levelProgress)}`}
           >
-            {displayedClicks.toLocaleString()}
+            {levelProgress.toLocaleString()}
           </div>
           <div
             className="font-counter mt-3 text-xs tracking-wide"
             style={{ color: activeTheme.muted }}
           >
-            / {TARGET_CLICKS.toLocaleString()}
+            / {levelGoal.toLocaleString()}
+          </div>
+          <div
+            className="font-counter mt-2 text-[11px] tracking-wide"
+            style={{ color: activeTheme.muted }}
+          >
+            {displayedClicks.toLocaleString()} total clicks
           </div>
         </div>
 
@@ -608,7 +676,7 @@ export default function App() {
           animationId={activeAnimationId}
           centuryPulseKey={centuryPulseKey}
           externalPressKey={keyboardPressKey}
-          disabled={displayedClicks >= TARGET_CLICKS}
+          disabled={gameStatus !== 'playing' || displayedClicks >= TARGET_CLICKS}
           onPress={registerClick}
         />
       </main>
@@ -624,10 +692,10 @@ export default function App() {
                 : 'rgba(17, 17, 17, 0.08)',
             }}
             role="progressbar"
-            aria-label="Progress toward one billion clicks"
-            aria-valuenow={displayedClicks}
+            aria-label={`Progress toward level ${currentLevel.id} target`}
+            aria-valuenow={levelProgress}
             aria-valuemin={0}
-            aria-valuemax={TARGET_CLICKS}
+            aria-valuemax={levelGoal}
           >
             <div
               className="h-full rounded-full transition-[width] duration-200 ease-out"
@@ -641,7 +709,7 @@ export default function App() {
             className="font-counter mt-2.5 text-center text-xs"
             style={{ color: activeTheme.muted }}
           >
-            {formatExactPercentage(displayedClicks)}
+            {Math.round(progressRatio * 100)}% of level {currentLevel.id}
           </div>
         </div>
 
@@ -735,11 +803,43 @@ export default function App() {
             startedAt={snapshot.startedAt}
             completedAt={snapshot.completedAt ?? new Date().toISOString()}
             completionRank={snapshot.completionRank}
+            totalClicks={displayedClicks}
+            busy={resetBusy}
+            onShare={() =>
+              shareOnX(
+                `I beat all ${LEVELS.length} levels of ONE MORE with ${TARGET_CLICKS.toLocaleString()} clicks. Can you?`,
+              )
+            }
+            onPlayAgain={handleConfirmReset}
             onOpenLeaderboard={() => {
               setShowVictory(false);
               setShowLeaderboard(true);
             }}
             onDismiss={() => setShowVictory(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showGameOver && (
+          <GameOverScreen
+            theme={activeTheme}
+            level={currentLevel}
+            totalClicks={displayedClicks}
+            levelProgress={levelProgress}
+            levelGoal={levelGoal}
+            busy={resetBusy}
+            onShare={() =>
+              shareOnX(
+                `I reached Level ${currentLevel.id} of ${LEVELS.length} in ONE MORE with ${displayedClicks.toLocaleString()} ${displayedClicks === 1 ? 'click' : 'clicks'} before time ran out. Can you beat it?`,
+              )
+            }
+            onTryAgain={handleConfirmReset}
+            onOpenLeaderboard={() => {
+              setShowGameOver(false);
+              setShowLeaderboard(true);
+            }}
+            onDismiss={() => setShowGameOver(false)}
           />
         )}
       </AnimatePresence>

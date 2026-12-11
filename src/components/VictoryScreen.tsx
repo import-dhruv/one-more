@@ -1,11 +1,16 @@
 import { motion } from 'motion/react';
-import { formatDuration, TARGET_CLICKS, type ThemeDef } from '../shared/game.ts';
+import { RotateCcw, Share2, Trophy } from 'lucide-react';
+import { formatDuration, LEVELS, TARGET_CLICKS, type ThemeDef } from '../shared/game.ts';
 
 interface VictoryScreenProps {
   theme: ThemeDef;
   startedAt: string;
   completedAt: string;
   completionRank: number | null;
+  totalClicks: number;
+  busy: boolean;
+  onShare: () => void;
+  onPlayAgain: () => void;
   onOpenLeaderboard: () => void;
   onDismiss: () => void;
 }
@@ -15,6 +20,10 @@ export function VictoryScreen({
   startedAt,
   completedAt,
   completionRank,
+  totalClicks,
+  busy,
+  onShare,
+  onPlayAgain,
   onOpenLeaderboard,
   onDismiss,
 }: VictoryScreenProps) {
@@ -26,14 +35,11 @@ export function VictoryScreen({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden px-6 text-center"
-      style={{
-        backgroundColor: theme.bg,
-        color: theme.text,
-      }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center"
+      style={{ backgroundColor: theme.bg, color: theme.text }}
       role="dialog"
       aria-modal="true"
-      aria-label="One Billion Complete"
+      aria-label="All levels complete"
     >
       {/* Subtle geometric Swiss celebration rings */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -63,18 +69,17 @@ export function VictoryScreen({
           className="font-counter text-xs font-medium tracking-widest"
           style={{ color: theme.accent }}
         >
-          ACHIEVEMENT UNLOCKED · THE ONE
+          ALL {LEVELS.length} LEVELS COMPLETE
         </p>
 
         <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-          YOU ACTUALLY DID IT.
+          YOU BEAT ONE MORE.
         </h1>
 
         <p className="mt-4 text-base sm:text-lg" style={{ color: theme.muted }}>
-          You are one of the very few.
+          Every level. Every second. Every click.
         </p>
 
-        {/* Minimalist metric grid */}
         <div
           className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 py-8 text-left sm:grid-cols-4"
           style={{
@@ -87,7 +92,7 @@ export function VictoryScreen({
               Total clicks
             </div>
             <div className="font-counter mt-1 text-base font-semibold">
-              {TARGET_CLICKS.toLocaleString()}
+              {Math.max(totalClicks, TARGET_CLICKS).toLocaleString()}
             </div>
           </div>
           <div>
@@ -100,36 +105,61 @@ export function VictoryScreen({
           </div>
           <div>
             <div className="text-xs" style={{ color: theme.muted }}>
-              Achievement
+              Levels
             </div>
-            <div className="mt-1 text-base font-semibold">THE ONE</div>
+            <div className="mt-1 text-base font-semibold">
+              {LEVELS.length} / {LEVELS.length}
+            </div>
           </div>
           <div>
             <div className="text-xs" style={{ color: theme.muted }}>
               Global rank
             </div>
-            <div className="font-counter mt-1 text-base font-semibold" style={{ color: theme.accent }}>
+            <div
+              className="font-counter mt-1 text-base font-semibold"
+              style={{ color: theme.accent }}
+            >
               #{completionRank ?? 1}
             </div>
           </div>
         </div>
 
-        <div className="mt-10 flex items-center justify-center gap-6 text-sm">
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={onShare}
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-85"
+            style={{ backgroundColor: theme.buttonBg, color: theme.buttonText }}
+          >
+            <Share2 className="h-4 w-4" />
+            Share on X
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onPlayAgain}
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+            style={{ border: `1px solid ${theme.border}`, color: theme.text }}
+          >
+            <RotateCcw className="h-4 w-4" />
+            {busy ? 'Resetting...' : 'Play again'}
+          </button>
+        </div>
+
+        <div className="mt-7 flex items-center justify-center gap-5 text-xs">
           <button
             type="button"
             onClick={onOpenLeaderboard}
-            className="cursor-pointer rounded-full px-6 py-2.5 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-85"
-            style={{
-              backgroundColor: theme.buttonBg,
-              color: theme.buttonText,
-            }}
+            className="flex cursor-pointer items-center gap-1.5 underline underline-offset-4 transition-opacity hover:opacity-70"
+            style={{ color: theme.muted }}
           >
-            View leaderboard
+            <Trophy className="h-3.5 w-3.5" />
+            Leaderboard
           </button>
           <button
             type="button"
             onClick={onDismiss}
-            className="cursor-pointer text-sm underline underline-offset-4 whitespace-nowrap transition-opacity hover:opacity-70"
+            className="cursor-pointer underline underline-offset-4 transition-opacity hover:opacity-70"
             style={{ color: theme.muted }}
           >
             Return to counter

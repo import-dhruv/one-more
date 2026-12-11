@@ -147,7 +147,7 @@ export function MilestonesModal({
                       </p>
                     </div>
                     <span className="font-counter shrink-0 text-xs" style={{ color: theme.muted }}>
-                      {item.requirement.toLocaleString()}
+                      {item.goal.toLocaleString()} clicks
                     </span>
                   </li>
                 );
@@ -158,7 +158,7 @@ export function MilestonesModal({
           {tab === 'themes' && (
             <div className="py-2">
               <p className="mb-3 text-xs" style={{ color: theme.muted }}>
-                A new surface theme unlocks every 10,000 clicks.
+                A new surface theme unlocks as you progress through the levels.
               </p>
               <ul>
                 {THEMES.map((t) => {
@@ -217,7 +217,7 @@ export function MilestonesModal({
           {tab === 'animations' && (
             <div className="py-2">
               <p className="mb-3 text-xs" style={{ color: theme.muted }}>
-                A new tactile press animation unlocks every 1,000 clicks.
+                A new tactile press animation unlocks as you progress through the levels.
               </p>
               <ul>
                 {BUTTON_ANIMATIONS.map((anim) => {

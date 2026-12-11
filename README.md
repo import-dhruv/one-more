@@ -2,8 +2,8 @@
 
 # ONE MORE
 
-A minimalist browser game with one button, one counter, and one absurd goal:
-reach **1,000,000,000 clicks**.
+A minimalist browser game with one button, five timed levels, and one goal:
+beat the clock.
 
 </div>
 
@@ -12,9 +12,17 @@ reach **1,000,000,000 clicks**.
 Originally generated with [Google AI Studio](https://ai.studio/apps/23c7440c-7986-4a1f-821f-6ecbde55b51b).
 This repo contains the runnable local/dev setup and a Vercel-ready serverless deployment.
 
+## Gameplay
+
+- Five timed levels: **100 → 1,000 → 2,500 → 5,000 → 10,000** clicks.
+- Each level has its own countdown. Hit the target before time runs out.
+- Clear all five levels to win; run out of time and the run ends.
+- Win or lose, share your result on X.
+
 ## What's in the box
 
 - **React 19 + Vite 8 + Tailwind 4** front end (`src/`)
+- **Five timed levels** (100 → 1,000 → 2,500 → 5,000 → 10,000 clicks) with win/lose screens and X sharing
 - **Express** API (`src/server/app.ts`) for player sessions, verified click batches,
   nickname/reset, and a global leaderboard
 - **Drizzle ORM + PostgreSQL** persistence (`src/db/`)
@@ -117,5 +125,7 @@ repository; anonymous play and the leaderboard work without Firebase.
   keeps working.
 - Database configuration accepts either component `SQL_*` variables or a
   single `DATABASE_URL`, making the same code usable locally and on Vercel.
+- The Postgres session timezone is pinned to UTC so server-side click-rate
+  validation matches the Node clock.
 - `server.ts` only boots the HTTP listener; the API itself lives in a reusable
   `createApp()` factory shared with the Vercel function.

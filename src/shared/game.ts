@@ -1,22 +1,92 @@
-export const TARGET_CLICKS = 1_000_000_000;
+export interface LevelDef {
+  id: number;
+  name: string;
+  /** Clicks required inside this level. */
+  goal: number;
+  timeLimitSec: number;
+  tagline: string;
+}
+
+export const LEVELS: readonly LevelDef[] = [
+  {
+    id: 1,
+    name: 'Warm Up',
+    goal: 100,
+    timeLimitSec: 20,
+    tagline: 'One hundred clicks. Twenty seconds.',
+  },
+  {
+    id: 2,
+    name: 'Momentum',
+    goal: 1_000,
+    timeLimitSec: 60,
+    tagline: 'One thousand clicks. One minute.',
+  },
+  {
+    id: 3,
+    name: 'Pressure',
+    goal: 2_500,
+    timeLimitSec: 120,
+    tagline: 'The clock gets serious.',
+  },
+  {
+    id: 4,
+    name: 'Overdrive',
+    goal: 5_000,
+    timeLimitSec: 180,
+    tagline: 'No time to think.',
+  },
+  {
+    id: 5,
+    name: 'The One',
+    goal: 10_000,
+    timeLimitSec: 300,
+    tagline: 'Finish it.',
+  },
+] as const;
+
+/** Cumulative total clicks required to finish each level. */
+export const LEVEL_TARGETS: readonly number[] = LEVELS.reduce<number[]>((acc, level) => {
+  const previous = acc.length > 0 ? acc[acc.length - 1] : 0;
+  acc.push(previous + level.goal);
+  return acc;
+}, []);
+
+export const TARGET_CLICKS = LEVEL_TARGETS[LEVEL_TARGETS.length - 1];
+
+export function getLevelIndexForClicks(clicks: number): number {
+  for (let i = 0; i < LEVEL_TARGETS.length; i += 1) {
+    if (clicks < LEVEL_TARGETS[i]) return i;
+  }
+  return LEVELS.length - 1;
+}
+
+export function getLevelStartClicks(index: number): number {
+  return index <= 0 ? 0 : LEVEL_TARGETS[index - 1];
+}
+
+export function getLevelProgress(clicks: number, index: number): number {
+  const start = getLevelStartClicks(index);
+  return Math.max(0, Math.min(LEVELS[index].goal, clicks - start));
+}
 
 export interface AchievementDef {
   id: string;
   name: string;
+  /** Cumulative total clicks required to unlock this level. */
   requirement: number;
+  /** Clicks required inside this level. */
+  goal: number;
   tagline: string;
 }
 
-export const ACHIEVEMENTS: readonly AchievementDef[] = [
-  { id: 'curious', name: 'Curious', requirement: 100, tagline: 'First hundred steps.' },
-  { id: 'dedicated', name: 'Dedicated', requirement: 1_000, tagline: 'A thousand deliberate presses.' },
-  { id: 'obsessed', name: 'Obsessed', requirement: 10_000, tagline: 'Ten thousand and counting.' },
-  { id: 'unstoppable', name: 'Unstoppable', requirement: 100_000, tagline: 'One hundred thousand clicks.' },
-  { id: 'machine', name: 'Machine', requirement: 1_000_000, tagline: 'One million. Relentless.' },
-  { id: 'legend', name: 'Legend', requirement: 10_000_000, tagline: 'Ten million. Statistically rare.' },
-  { id: 'impossible', name: 'Impossible', requirement: 100_000_000, tagline: 'One hundred million. Unbelievable.' },
-  { id: 'the_one', name: 'The One', requirement: 1_000_000_000, tagline: 'One billion. Complete.' },
-] as const;
+export const ACHIEVEMENTS: readonly AchievementDef[] = LEVELS.map((level, index) => ({
+  id: `level_${level.id}`,
+  name: level.name,
+  requirement: LEVEL_TARGETS[index],
+  goal: level.goal,
+  tagline: level.tagline,
+}));
 
 export interface ButtonAnimationDef {
   id: string;
@@ -27,11 +97,11 @@ export interface ButtonAnimationDef {
 
 export const BUTTON_ANIMATIONS: readonly ButtonAnimationDef[] = [
   { id: 'precision', name: 'Precision Press', requirement: 0, description: 'Crisp tactile depression.' },
-  { id: 'ripple', name: 'Swiss Ripple', requirement: 1_000, description: 'Hairline radial wave on press.' },
-  { id: 'recoil', name: 'Kinetic Recoil', requirement: 2_000, description: 'Snappy spring rebound.' },
-  { id: 'halo', name: 'Accent Halo', requirement: 3_000, description: 'Subtle luminous edge pulse.' },
-  { id: 'chronograph', name: 'Chronograph Tick', requirement: 4_000, description: 'Mechanical detent rotation.' },
-  { id: 'monolith', name: 'Monolith Pulse', requirement: 5_000, description: 'Deep architectural impact.' },
+  { id: 'ripple', name: 'Swiss Ripple', requirement: 250, description: 'Hairline radial wave on press.' },
+  { id: 'recoil', name: 'Kinetic Recoil', requirement: 1_000, description: 'Snappy spring rebound.' },
+  { id: 'halo', name: 'Accent Halo', requirement: 2_500, description: 'Subtle luminous edge pulse.' },
+  { id: 'chronograph', name: 'Chronograph Tick', requirement: 5_000, description: 'Mechanical detent rotation.' },
+  { id: 'monolith', name: 'Monolith Pulse', requirement: 7_500, description: 'Deep architectural impact.' },
 ] as const;
 
 export interface ThemeDef {
@@ -71,7 +141,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'obsidian',
     name: 'Obsidian',
-    requirement: 10_000,
+    requirement: 1_000,
     isDark: true,
     bg: '#0C0C0E',
     surface: '#141417',
@@ -87,7 +157,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'swiss_red',
     name: 'Signal Vermilion',
-    requirement: 20_000,
+    requirement: 2_500,
     isDark: false,
     bg: '#F7F6F3',
     surface: '#FFFFFF',
@@ -103,7 +173,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'slate_ink',
     name: 'Cobalt Ink',
-    requirement: 30_000,
+    requirement: 5_000,
     isDark: true,
     bg: '#0D1117',
     surface: '#161B22',
@@ -119,7 +189,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'stone',
     name: 'Architectural Stone',
-    requirement: 40_000,
+    requirement: 7_500,
     isDark: false,
     bg: '#EFEFEA',
     surface: '#F9F9F6',
@@ -135,7 +205,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'graphite',
     name: 'Graphite Gold',
-    requirement: 50_000,
+    requirement: 10_000,
     isDark: true,
     bg: '#121213',
     surface: '#1B1B1D',
@@ -167,23 +237,11 @@ export const RARE_MESSAGES: readonly string[] = [
   'You could stop. You will not.',
 ] as const;
 
-export const HUNDRED_THOUSAND_MESSAGES: readonly string[] = [
-  '100,000. Most people left ninety-nine thousand clicks ago.',
-  '200,000. At this point, quitting feels wasteful.',
-  '300,000. Pure, distilled persistence.',
-  '400,000. You are outlasting nearly everyone.',
-  '500,000. Half a million single decisions.',
-  '600,000. Quietly extraordinary.',
-  '700,000. The button remembers you.',
-  '800,000. Discipline over spectacle.',
-  '900,000. One hundred thousand from a million.',
-] as const;
-
 export function getHighestMilestone(clicks: number): string {
   let highest = 'None';
-  for (const achievement of ACHIEVEMENTS) {
-    if (clicks >= achievement.requirement) {
-      highest = achievement.name;
+  for (let i = 0; i < LEVELS.length; i += 1) {
+    if (clicks >= LEVEL_TARGETS[i]) {
+      highest = LEVELS[i].name;
     }
   }
   return highest;

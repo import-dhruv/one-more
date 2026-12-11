@@ -75,7 +75,7 @@ export function ResetModal({
               <span className="font-counter font-medium" style={{ color: theme.text }}>
                 {clicks.toLocaleString()}
               </span>{' '}
-              recorded clicks and return your counter to zero.
+              recorded clicks, reset your level, and restart the timer.
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">
               <button

@@ -1,6 +1,6 @@
 {
   "name": "ONE MORE",
-  "description": "A minimalist browser game with one button, one counter, and one absurd goal: reach 1,000,000,000 clicks.",
+  "description": "A minimalist browser game with one button, five timed levels, and one goal: beat the clock.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
