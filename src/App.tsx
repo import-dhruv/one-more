@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ClickButton } from './components/ClickButton.tsx';
 import { LeaderboardModal } from './components/LeaderboardModal.tsx';
@@ -742,6 +743,8 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+
+      <Analytics />
     </div>
   );
 }
