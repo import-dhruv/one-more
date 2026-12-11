@@ -1,0 +1,6 @@
+{
+  "name": "ONE MORE",
+  "description": "A minimalist browser game with one button, one counter, and one absurd goal: reach 1,000,000,000 clicks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
