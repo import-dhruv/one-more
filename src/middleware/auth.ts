@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { getAdminAuth } from '../lib/firebase-admin.ts';
 
 export interface AuthRequest extends Request {
   user?: DecodedIdToken;
@@ -11,6 +11,7 @@ export const requireAuth = async (
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
+  const adminAuth = await getAdminAuth();
   if (!adminAuth) {
     res.status(401).json({ error: 'Unauthorized: Firebase is not configured' });
     return;
@@ -44,6 +45,7 @@ export const optionalAuth = async (
   _res: Response,
   next: NextFunction,
 ): Promise<void> => {
+  const adminAuth = await getAdminAuth();
   if (!adminAuth) {
     next();
     return;
