@@ -8,7 +8,7 @@ import {
   type LeaderboardResponse,
   type PlayerState,
 } from '../lib/api.ts';
-import { auth, logOut, signInWithGoogle } from '../lib/firebase.ts';
+import { getFirebaseAuth, logOut, signInWithGoogle } from '../lib/firebase.ts';
 import { isFirebaseConfigured } from '../lib/firebase-config.ts';
 import type { ThemeDef } from '../shared/game.ts';
 
@@ -36,11 +36,23 @@ export function LeaderboardModal({
   const [savingName, setSavingName] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
-  const [signedInEmail, setSignedInEmail] = useState<string | null>(auth?.currentUser?.email ?? null);
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
 
   useEffect(() => {
     setNameInput(player?.nickname ?? 'Anonymous');
   }, [player?.nickname]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getFirebaseAuth().then((auth) => {
+      if (!cancelled && auth?.currentUser) {
+        setSignedInEmail(auth.currentUser.email ?? null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);

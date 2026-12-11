@@ -1,4 +1,4 @@
-import { auth } from './firebase.ts';
+import { getFirebaseAuth } from './firebase.ts';
 
 export interface PlayerState {
   id: string;
@@ -50,6 +50,7 @@ async function buildHeaders(includeJson = true): Promise<Headers> {
     headers.set('X-Player-Session', inMemorySessionFallback);
   }
   try {
+    const auth = await getFirebaseAuth();
     if (auth) {
       await auth.authStateReady();
       if (auth.currentUser) {
