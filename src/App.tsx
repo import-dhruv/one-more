@@ -509,6 +509,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       const target = e.target as HTMLElement | null;
+      if (target?.closest('#seo-content')) return;
       if (
         target &&
         (target.tagName === 'INPUT' ||
@@ -604,7 +605,7 @@ export default function App() {
     >
       {/* Top: Title, Level & Timer */}
       <header className="flex flex-col items-center text-center">
-        <h1 className="text-sm font-semibold tracking-[0.22em]">ONE MORE</h1>
+        <p className="text-sm font-semibold tracking-[0.22em]">ONE MORE</p>
         <p className="mt-1.5 text-sm" style={{ color: activeTheme.muted }}>
           Level {currentLevel.id} of {LEVELS.length} · {currentLevel.name}
         </p>

@@ -314,13 +314,23 @@ export function createApp(): express.Express {
     res.json({ ok: true });
   });
 
+  // Unknown API routes return JSON, not the HTML 404 page.
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'Not found' });
+  });
+
   // On Vercel the static files are served by the platform; the function only
   // handles /api/* traffic. Locally (npm start) Express serves the Vite build.
   if (process.env['NODE_ENV'] === 'production' && !process.env['VERCEL']) {
     const distPath = path.resolve(__dirname, '../../dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    // `/journal` is a file, but `/journal/<slug>` is a directory. Serve the
+    // hub explicitly so Express does not redirect to `/journal/`.
+    app.get('/journal', (_req, res) => {
+      res.sendFile(path.join(distPath, 'journal.html'));
+    });
+    app.use(express.static(distPath, { extensions: ['html'] }));
+    app.use((_req, res) => {
+      res.status(404).sendFile(path.join(distPath, '404.html'));
     });
   }
 

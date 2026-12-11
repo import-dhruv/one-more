@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONE MORE Leaderboard — Global Click Scores</title>
+<meta name="description" content="See the global ONE MORE leaderboard. Scores are ranked by total clicks and validated by the server.">
+<link rel="canonical" href="https://clicky.importdhruv.in/leaderboard">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#F8F8F6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONE MORE">
+<meta property="og:title" content="ONE MORE Leaderboard — Global Click Scores">
+<meta property="og:description" content="See the global ONE MORE leaderboard. Scores are ranked by total clicks and validated by the server.">
+<meta property="og:url" content="https://clicky.importdhruv.in/leaderboard">
+<meta property="og:image" content="https://clicky.importdhruv.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONE MORE — one button, ten timed levels, 5,500 clicks.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ONE MORE Leaderboard — Global Click Scores">
+<meta name="twitter:description" content="See the global ONE MORE leaderboard. Scores are ranked by total clicks and validated by the server.">
+<meta name="twitter:image" content="https://clicky.importdhruv.in/og-image.png">
+<meta name="twitter:image:alt" content="ONE MORE — one button, ten timed levels, 5,500 clicks.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/seo.css">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "ONE MORE Leaderboard", "description": "Global ONE MORE scores ranked by total clicks.", "url": "https://clicky.importdhruv.in/leaderboard", "isPartOf": {"@type": "WebSite", "name": "ONE MORE", "url": "https://clicky.importdhruv.in/"}, "inLanguage": "en"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://clicky.importdhruv.in/"}, {"@type": "ListItem", "position": 2, "name": "Leaderboard", "item": "https://clicky.importdhruv.in/leaderboard"}]}</script>
+</head>
+<body>
+<div class="seo-shell">
+
+<nav class="seo-nav" aria-label="ONE MORE pages">
+  <a class="seo-brand" href="/">ONE MORE</a>
+  <div class="seo-nav-links">
+    <a href="/how-to-play">How to play</a>
+    <a href="/faq">FAQ</a>
+    <a href="/journal">Journal</a>
+    <a href="/leaderboard">Leaderboard</a>
+  </div>
+</nav>
+
+<main>
+
+<p class="seo-kicker">Global scores</p>
+<h1>ONE MORE Leaderboard</h1>
+<p class="seo-lede">The global leaderboard ranks players by total clicks and shows the highest level reached. Scores are submitted by the game and validated by the server.</p>
+
+<h2>How ranking works</h2>
+<p>Players are ordered by total clicks. Ties are broken by the time the score was last updated. The table shows the top 50 scores. Individual player profiles are not indexed or published.</p>
+
+<div class="seo-card">
+  <table>
+    <thead><tr><th>#</th><th>Player</th><th>Clicks</th><th>Highest level</th></tr></thead>
+    <tbody id="leaderboard-body"><tr><td colspan="4">Loading scores…</td></tr></tbody>
+  </table>
+  <p class="seo-meta" id="leaderboard-status">Live scores from the ONE MORE API.</p>
+  <noscript><p>JavaScript is required to load live scores. You can still <a href="/">play the game</a>.</p></noscript>
+</div>
+
+<h2>Fair play</h2>
+<p>The server checks click cadence and rate limits. Automated clicking, macros, and multiple-tab exploits are not allowed. See the <a href="/rules">rules</a> for details.</p>
+
+<h2>Play and submit a score</h2>
+<p>Start a run, clear as many levels as you can, and your score will sync automatically. No account is required.</p>
+<p><a class="seo-button" href="/">Play ONE MORE</a></p>
+
+<script>
+(async () => {
+  const body = document.getElementById('leaderboard-body');
+  const status = document.getElementById('leaderboard-status');
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  try {
+    const res = await fetch('/api/leaderboard', { headers: { 'X-Requested-With': 'ONE-MORE' } });
+    if (!res.ok) throw new Error('Request failed');
+    const data = await res.json();
+    if (!data.entries || data.entries.length === 0) {
+      body.innerHTML = '<tr><td colspan="4">No scores yet. Be the first to finish a run.</td></tr>';
+      status.textContent = 'No scores have been submitted yet.';
+      return;
+    }
+    body.innerHTML = data.entries.map((entry) => (
+      '<tr><td>' + entry.rank + '</td><td>' + escapeHtml(entry.nickname) + '</td><td>' + Number(entry.clicks).toLocaleString() + '</td><td>' + escapeHtml(entry.highestMilestone) + '</td></tr>'
+    )).join('');
+    status.textContent = 'Showing ' + data.entries.length + ' of ' + data.totalPlayers + ' ranked players.';
+  } catch (error) {
+    body.innerHTML = '<tr><td colspan="4">Scores are temporarily unavailable.</td></tr>';
+    status.textContent = 'Could not load live scores. Try again shortly.';
+  }
+})();
+</script>
+
+</main>
+
+<footer class="seo-footer">
+  <p>ONE MORE — a free minimalist browser clicker game. One button, ten timed levels, 5,500 clicks.</p>
+  <p><a href="/">Play the game</a> · <a href="/about">About</a> · <a href="/rules">Rules</a> · <a href="/journal">Journal</a> · <a href="https://github.com/import-dhruv/one-more" rel="noopener">GitHub</a></p>
+</footer>
+
+</div>
+</body>
+</html>

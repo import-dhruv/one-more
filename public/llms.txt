@@ -1,0 +1,69 @@
+# ONE MORE
+
+> ONE MORE is a free minimalist browser clicker game with one button and ten timed levels. Each level adds 100 clicks and 10 seconds, from 100 clicks in 20 seconds to 1,000 clicks in 110 seconds. The full run is 5,500 clicks.
+
+Official website: https://clicky.importdhruv.in/
+
+## What it is
+
+ONE MORE is a free browser game with one button, one counter, and ten timed levels. It is playable instantly in a modern browser. No download, installer, account, or payment is required.
+
+## Objective
+
+Clear all ten levels before their timers expire. The levels require 100, 200, 300, 400, 500, 600, 700, 800, 900, and 1,000 clicks. The total is 5,500 clicks. The final level allows 110 seconds.
+
+## Rules
+
+- One click per press.
+- The timer starts on the first click of each level.
+- Reach the level target before the timer reaches zero.
+- Automated clicking, macros, and multiple-tab exploits are not allowed.
+- Scores are validated by the server and ranked on a public leaderboard.
+
+## Important pages
+
+- [Play ONE MORE](https://clicky.importdhruv.in/)
+- [How to play](https://clicky.importdhruv.in/how-to-play)
+- [FAQ](https://clicky.importdhruv.in/faq)
+- [Rules](https://clicky.importdhruv.in/rules)
+- [Leaderboard](https://clicky.importdhruv.in/leaderboard)
+- [About](https://clicky.importdhruv.in/about)
+- [Journal](https://clicky.importdhruv.in/journal)
+- [Clicker game](https://clicky.importdhruv.in/clicker-game)
+- [One button game](https://clicky.importdhruv.in/one-button-game)
+- [Free browser games](https://clicky.importdhruv.in/free-browser-games)
+- [Billion click challenge](https://clicky.importdhruv.in/billion-click-challenge)
+
+## FAQ
+
+### What is ONE MORE?
+ONE MORE is a free minimalist browser clicker game with one button and ten timed levels.
+
+### How many clicks are needed to finish ONE MORE?
+5,500 clicks in total, across ten levels from 100 to 1,000 clicks.
+
+### Is ONE MORE free?
+Yes. There is no purchase, subscription, or paywall.
+
+### Do I need an account?
+No. Anonymous play is the default.
+
+### Does progress save automatically?
+Yes. Progress is saved locally and synced to the server when online.
+
+### Can I play on my phone?
+Yes. The game is responsive and works on modern mobile browsers.
+
+### Is ONE MORE an idle game?
+No. It is an active clicker game with a countdown on each level.
+
+### What happens when someone completes the game?
+A victory screen shows total clicks, time taken, and leaderboard rank. The result can be shared on X.
+
+## Leaderboard
+
+The public leaderboard is at https://clicky.importdhruv.in/leaderboard. It ranks players by total clicks and shows the highest level reached. Individual player profiles are not published.
+
+## Notes
+
+ONE MORE does not publish invented player counts, completion records, reviews, or awards. The one-billion-click figure is discussed as a mathematical and design idea; the playable challenge is 5,500 clicks.
