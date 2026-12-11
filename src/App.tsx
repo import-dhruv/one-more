@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import { track } from '@vercel/analytics';
 import { AnimatePresence, motion } from 'motion/react';
 import { Timer } from 'lucide-react';
 import { ClickButton } from './components/ClickButton.tsx';
@@ -295,6 +296,7 @@ export default function App() {
     if (gameStatus !== 'playing' || levelStartedAt === null || anyModalOpen) return;
     if (displayedClicks >= TARGET_CLICKS) return;
     if (now - levelStartedAt >= timeLimitMs) {
+      track('game_lose', { level: currentLevel.id, clicks: displayedClicks });
       setGameStatus('lost');
       setShowGameOver(true);
       levelStartedAtRef.current = null;
@@ -313,11 +315,14 @@ export default function App() {
 
     if (levelIndex !== prevLevelIndexRef.current) {
       const advanced = levelIndex > prevLevelIndexRef.current;
+      const previousLevel = prevLevelIndexRef.current;
       prevLevelIndexRef.current = levelIndex;
       levelStartedAtRef.current = null;
       setLevelStartedAt(null);
       setNow(Date.now());
       if (advanced) {
+        track('level_complete', { level: LEVELS[previousLevel].id });
+        track('level_start', { level: LEVELS[levelIndex].id });
         setCenturyPulseKey((k) => k + 1);
         if (snapshotRef.current.soundEnabled) playMilestoneChime();
         showWhisperMessage(
@@ -333,6 +338,7 @@ export default function App() {
   // Win when the final level is complete.
   useEffect(() => {
     if (displayedClicks >= TARGET_CLICKS && gameStatus === 'playing') {
+      track('game_win', { clicks: displayedClicks });
       setGameStatus('won');
       setShowVictory(true);
       levelStartedAtRef.current = null;
@@ -463,6 +469,8 @@ export default function App() {
     if (currentTotal >= TARGET_CLICKS) return;
 
     if (levelStartedAtRef.current === null) {
+      if (currentTotal === 0) track('game_start');
+      track('level_start', { level: getLevelIndexForClicks(currentTotal) + 1 });
       const started = Date.now();
       levelStartedAtRef.current = started;
       setLevelStartedAt(started);
@@ -534,6 +542,7 @@ export default function App() {
   }, [registerClick, anyModalOpen, gameStatus]);
 
   const handleOpenLeaderboard = () => {
+    track('leaderboard_open');
     void flushBatches(false);
     setShowLeaderboard(true);
   };
@@ -555,6 +564,7 @@ export default function App() {
 
   const handleConfirmReset = async () => {
     setResetBusy(true);
+    track('game_reset');
     try {
       if (flushTimerRef.current) {
         window.clearTimeout(flushTimerRef.current);
@@ -730,7 +740,10 @@ export default function App() {
           <span aria-hidden="true">·</span>
           <button
             type="button"
-            onClick={() => setShowMilestones(true)}
+            onClick={() => {
+              track('milestones_open');
+              setShowMilestones(true);
+            }}
             className="cursor-pointer whitespace-nowrap transition-opacity hover:opacity-70"
           >
             Milestones
@@ -806,11 +819,12 @@ export default function App() {
             completionRank={snapshot.completionRank}
             totalClicks={displayedClicks}
             busy={resetBusy}
-            onShare={() =>
+            onShare={() => {
+              track('share', { result: 'win', level: LEVELS.length });
               shareOnX(
                 `I beat all ${LEVELS.length} levels of ONE MORE with ${TARGET_CLICKS.toLocaleString()} clicks. Can you?`,
-              )
-            }
+              );
+            }}
             onPlayAgain={handleConfirmReset}
             onOpenLeaderboard={() => {
               setShowVictory(false);
@@ -830,11 +844,12 @@ export default function App() {
             levelProgress={levelProgress}
             levelGoal={levelGoal}
             busy={resetBusy}
-            onShare={() =>
+            onShare={() => {
+              track('share', { result: 'lose', level: currentLevel.id });
               shareOnX(
                 `I reached Level ${currentLevel.id} of ${LEVELS.length} in ONE MORE with ${displayedClicks.toLocaleString()} ${displayedClicks === 1 ? 'click' : 'clicks'} before time ran out. Can you beat it?`,
-              )
-            }
+              );
+            }}
             onTryAgain={handleConfirmReset}
             onOpenLeaderboard={() => {
               setShowGameOver(false);

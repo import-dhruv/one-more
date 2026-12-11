@@ -223,6 +223,7 @@ def page(
 </main>
 {FOOTER}
 </div>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 """
