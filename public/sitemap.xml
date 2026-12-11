@@ -61,6 +61,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://clicky.importdhruv.in/press</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://clicky.importdhruv.in/journal</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>

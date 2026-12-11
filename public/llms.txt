@@ -28,6 +28,7 @@ Clear all ten levels before their timers expire. The levels require 100, 200, 30
 - [Rules](https://clicky.importdhruv.in/rules)
 - [Leaderboard](https://clicky.importdhruv.in/leaderboard)
 - [About](https://clicky.importdhruv.in/about)
+- [Press kit](https://clicky.importdhruv.in/press)
 - [Journal](https://clicky.importdhruv.in/journal)
 - [Clicker game](https://clicky.importdhruv.in/clicker-game)
 - [One button game](https://clicky.importdhruv.in/one-button-game)

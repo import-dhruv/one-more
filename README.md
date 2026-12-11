@@ -35,7 +35,7 @@ This repo contains the runnable local/dev setup and a Vercel-ready serverless de
 The game is still a single-page React app, but the site now ships crawlable static
 pages alongside it:
 
-- `/about`, `/how-to-play`, `/faq`, `/rules`, `/leaderboard`
+- `/about`, `/how-to-play`, `/faq`, `/rules`, `/leaderboard`, `/press`
 - `/clicker-game`, `/one-button-game`, `/free-browser-games`, `/billion-click-challenge`
 - `/journal` plus ten original journal articles
 - `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/404.html`
@@ -63,6 +63,16 @@ custom `404.html` instead of the game.
 5. Monitor impressions, CTR, average position, indexed pages, and Core Web Vitals.
 
 A sitemap does not guarantee indexing; it only helps discovery.
+
+### IndexNow
+
+After a content update, submit the sitemap URLs to IndexNow:
+
+```bash
+npm run indexnow
+```
+
+The verification key lives at `public/26c5e62e96a5691b02e61643a93b3205.txt`.
 
 ## Run locally
 

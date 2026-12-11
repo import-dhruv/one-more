@@ -41,7 +41,7 @@ NAV = """
 FOOTER = """
 <footer class="seo-footer">
   <p>ONE MORE — a free minimalist browser clicker game. One button, ten timed levels, 5,500 clicks.</p>
-  <p><a href="/">Play the game</a> · <a href="/about">About</a> · <a href="/rules">Rules</a> · <a href="/journal">Journal</a> · <a href="https://github.com/import-dhruv/one-more" rel="noopener">GitHub</a></p>
+  <p><a href="/">Play the game</a> · <a href="/about">About</a> · <a href="/rules">Rules</a> · <a href="/press">Press kit</a> · <a href="/journal">Journal</a> · <a href="https://github.com/import-dhruv/one-more" rel="noopener">GitHub</a></p>
 </footer>
 """
 
@@ -879,6 +879,58 @@ JOURNAL_HUB = """
 <p><a class="seo-button" href="/">Play ONE MORE</a> <a class="seo-button" href="/how-to-play">How to play</a></p>
 """
 
+PRESS = """
+<p class="seo-kicker">Press & media kit</p>
+<h1>ONE MORE Press &amp; Media Kit</h1>
+<p class="seo-lede">Assets and facts for writing about ONE MORE, a free minimalist browser clicker game with one button and ten timed levels.</p>
+
+<h2>Brand facts</h2>
+<ul>
+  <li><strong>Name:</strong> ONE MORE</li>
+  <li><strong>Official URL:</strong> <a href="https://clicky.importdhruv.in/">https://clicky.importdhruv.in/</a></li>
+  <li><strong>Description:</strong> A free minimalist browser clicker game with one button, ten timed levels, and 5,500 total clicks.</li>
+  <li><strong>Platform:</strong> Modern web browsers on desktop and mobile.</li>
+  <li><strong>Price:</strong> Free. No account required.</li>
+  <li><strong>Controls:</strong> Mouse, touch, Space, or Enter.</li>
+</ul>
+
+<h2>Assets</h2>
+<div class="seo-grid">
+  <div class="seo-card">
+    <h3>Logo</h3>
+    <p><img src="/favicon.svg" alt="ONE MORE logo" width="64" height="64" /></p>
+    <p><a href="/favicon.svg">Download SVG</a></p>
+  </div>
+  <div class="seo-card">
+    <h3>Open Graph card</h3>
+    <p><img src="/og-image.png" alt="ONE MORE Open Graph card" width="320" height="168" loading="lazy" /></p>
+    <p><a href="/og-image.png">Download PNG (1200×630)</a></p>
+  </div>
+  <div class="seo-card">
+    <h3>Game screenshot</h3>
+    <p><img src="/screenshot.png" alt="ONE MORE game screenshot" width="320" height="225" loading="lazy" /></p>
+    <p><a href="/screenshot.png">Download PNG</a></p>
+  </div>
+</div>
+
+<h2>Gameplay summary</h2>
+<p>ONE MORE has one button and ten timed levels. Each level adds 100 clicks and 10 seconds, from 100 clicks in 20 seconds to 1,000 clicks in 110 seconds. The full run is 5,500 clicks. The timer starts on the first click of each level. Clear all ten levels to win; run out of time and the run ends.</p>
+""" + levels_table() + """
+
+<h2>Usage guidelines</h2>
+<ul>
+  <li>Use the official name <strong>ONE MORE</strong> and link to <a href="https://clicky.importdhruv.in/">clicky.importdhruv.in</a>.</li>
+  <li>Do not claim that ONE MORE is endorsed by, affiliated with, or sponsored by another company unless that is true.</li>
+  <li>Do not invent player counts, completion records, reviews, awards, or ratings.</li>
+  <li>You may use the logo, Open Graph card, and screenshot in coverage of the game.</li>
+  <li>For corrections or asset requests, open an issue on <a href="https://github.com/import-dhruv/one-more" rel="noopener">GitHub</a>.</li>
+</ul>
+
+<h2>Contact</h2>
+<p>Press and correction requests: <a href="https://github.com/import-dhruv/one-more/issues" rel="noopener">github.com/import-dhruv/one-more/issues</a>.</p>
+<p><a class="seo-button" href="/">Play ONE MORE</a> <a class="seo-button" href="/about">About the game</a></p>
+"""
+
 # ---------------------------------------------------------------------------
 # Write pages
 # ---------------------------------------------------------------------------
@@ -1003,6 +1055,19 @@ write(
 )
 
 write(
+    "press.html",
+    page(
+        "/press",
+        "ONE MORE Press & Media Kit",
+        "Press assets and facts for ONE MORE, a free minimalist browser clicker game with one button and ten timed levels.",
+        PRESS,
+        ld(webpage("ONE MORE Press & Media Kit", "Press assets and facts for ONE MORE.", "/press"))
+        + "\n"
+        + ld(breadcrumb([("Home", "/"), ("Press kit", "/press")])),
+    ),
+)
+
+write(
     "journal.html",
     page(
         "/journal",
@@ -1092,6 +1157,7 @@ SITEMAP_URLS = [
     ("/leaderboard", "0.7", "daily"),
     ("/about", "0.6", "monthly"),
     ("/rules", "0.6", "monthly"),
+    ("/press", "0.5", "monthly"),
     ("/journal", "0.7", "weekly"),
 ]
 SITEMAP_URLS += [(f"/journal/{slug}", "0.6", "monthly") for slug, _, _, _ in JOURNAL_ARTICLES]
@@ -1138,6 +1204,7 @@ Clear all ten levels before their timers expire. The levels require 100, 200, 30
 - [Rules](https://clicky.importdhruv.in/rules)
 - [Leaderboard](https://clicky.importdhruv.in/leaderboard)
 - [About](https://clicky.importdhruv.in/about)
+- [Press kit](https://clicky.importdhruv.in/press)
 - [Journal](https://clicky.importdhruv.in/journal)
 - [Clicker game](https://clicky.importdhruv.in/clicker-game)
 - [One button game](https://clicky.importdhruv.in/one-button-game)
