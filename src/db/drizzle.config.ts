@@ -10,7 +10,8 @@ function credentials() {
     const parsed = new URL(connectionString);
     const isLocal = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
     const needsSsl = parsed.searchParams.get('sslmode') === 'require' || !isLocal;
-    return { url: connectionString, ssl: needsSsl };
+    parsed.searchParams.delete('sslmode');
+    return { url: parsed.toString(), ssl: needsSsl };
   }
 
   const sqlHost = process.env['SQL_HOST'];

@@ -16,9 +16,12 @@ export function createPool(): Pool {
       const parsed = new URL(connectionString);
       const isLocal = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
       const needsSsl = parsed.searchParams.get('sslmode') === 'require' || !isLocal;
+      // SSL is configured explicitly below; drop the URL flag so pg does not
+      // emit its libpq-compatibility warning on every cold start.
+      parsed.searchParams.delete('sslmode');
 
       global._postgresPool = new Pool({
-        connectionString,
+        connectionString: parsed.toString(),
         ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
         options: '-c timezone=UTC',
         max: 10,
